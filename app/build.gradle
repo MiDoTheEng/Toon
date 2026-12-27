@@ -1,0 +1,27 @@
+plugins { id 'com.android.application' }
+
+android {
+    namespace 'app.toon'
+    compileSdk 35
+    defaultConfig {
+        applicationId "app.toon.cartoons"
+        minSdk 29
+        targetSdk 35
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        release {
+            storeFile file('toon.keystore')
+            storePassword 'toon12345'
+            keyAlias 'toon'
+            keyPassword 'toon12345'
+        }
+    }
+    buildTypes {
+        release { minifyEnabled false; signingConfig signingConfigs.release }   // same key every build, so updates install over the old app
+    }
+    compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+    lint { checkReleaseBuilds false; abortOnError false }
+    dependenciesInfo { includeInApk false; includeInBundle false }
+}
