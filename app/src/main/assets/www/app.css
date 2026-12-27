@@ -29,3 +29,4 @@ footer{position:fixed;inset-inline:0;bottom:0;padding:12px 16px 16px;background:
 .toast{position:fixed;bottom:96px;inset-inline:24px;margin:auto;width:fit-content;max-width:90vw;background:var(--tx);color:#1b1c22;border-radius:14px;padding:10px 18px;font-weight:700;z-index:12}
 @media(min-width:680px){.two{display:grid;grid-template-columns:auto minmax(0,1fr);gap:28px;align-items:start}.stage canvas,.stage img{height:min(70vh,760px)}}
 @media(prefers-reduced-motion:reduce){.tile{transition:none}}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}#rui{min-height:44px;margin-bottom:4px}

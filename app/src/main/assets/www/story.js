@@ -11,26 +11,25 @@ const STORIES = [
   { title: 'أول خطوة', c1: 'girl', c2: 'dog', place: 'forest', time: 'day', shots: [S_(1, 'sad', 'الطريق طويل أوي'), S_(2, 'jump', 'أنا معاكي', 'heart', 'sad'), S_(1, 'think', 'طيب... خطوة واحدة بس'), S_(1, 'walk', 'وكمان خطوة', '', 'walk'), S_(1, 'dance', 'وصلنا!', 'trophy', 'dance', 'sea')] },
   { title: 'رسالة من القمر', c1: 'robot', c2: 'cat', place: 'space', time: 'night', shots: [S_(1, 'walk', 'فيه حد هنا؟'), S_(2, 'wave', 'ميااو', '', 'shock'), S_(1, 'think', 'قطة على القمر؟', 'question', 'stand'), S_(2, 'point', 'عندك سمك؟', 'fish', 'think'), S_(1, 'laugh', 'أول صديق ليا هنا', 'heart', 'dance')] }
 ];
-function storyShots(P) { let t = 34; return P.shots.map((s, i) => { const d = Math.round(Math.max(readTime(s.say), ['sleep', 'fall', 'dance'].includes(s.act) ? 2.4 : 1.9) * FPS) + (i === P.shots.length - 1 ? 26 : 0), o = { ...s, a: t, d, place: s.place || P.place }; t += d; return o; }); }
+function storyShots(P) { let t = 0; return P.shots.map((s, i) => { const d = Math.round(Math.max(readTime(s.say), ['sleep', 'fall', 'dance'].includes(s.act) ? 2.4 : 1.9) * FPS) + (i === P.shots.length - 1 ? 20 : 0) + (i ? 0 : 22), o = { ...s, a: t, d, place: s.place || P.place }; t += d; return o; }); }
 function storyMake(P, seed, sh) {
-  const L = storyShots(P), last = L[L.length - 1], frames = last.a + last.d, cues = [{ f: 4, s: 'pop', v: 0.7 }];
-  for (const s of L) { if (s.say) cues.push({ f: s.a + 9, s: 'pop', v: 0.6 }); if (s.act === 'shock') cues.push({ f: s.a + 3, s: 'boing', v: 0.7 }); if (s.act === 'fall') cues.push({ f: s.a + 13, s: 'thud', v: 0.9 }); if (s.act === 'jump') cues.push({ f: s.a + 7, s: 'jump', v: 0.5 }); if (s.prop) cues.push({ f: s.a + 16, s: 'ding', v: 0.5 }); }
+  const L = storyShots(P), last = L[L.length - 1], frames = last.a + last.d, cues = [];
+  for (const s of L) { if (s.say) cues.push({ f: s.a + 9 + (s.a ? 0 : 24), s: 'pop', v: 0.6 }); if (s.act === 'shock') cues.push({ f: s.a + 3, s: 'boing', v: 0.7 }); if (s.act === 'fall') cues.push({ f: s.a + 13, s: 'thud', v: 0.9 }); if (s.act === 'jump') cues.push({ f: s.a + 7, s: 'jump', v: 0.5 }); if (s.prop) cues.push({ f: s.a + 16, s: 'ding', v: 0.5 }); }
   return {
     frames, cues, title: P.title, thumb: L[Math.min(1, L.length - 1)].a + 30,
     draw(g, f) {
-      if (f < 34 + 8) storyTitle(g, f, P, sh);
-      if (f >= 34) {
-        const s = L.find(q => f < q.a + q.d) || last, i = L.indexOf(s), t = f - s.a, first = i === 0, cut = first || (L[i - 1].place !== s.place), n = first ? 1 : cut ? ease(t, 0, 9) : 1;
+      {
+        const s = L.find(q => f < q.a + q.d) || last, i = L.indexOf(s), t = f - s.a, first = i === 0, cut = first || (L[i - 1].place !== s.place), n = cut && !first ? ease(t, 0, 9) : 1;
         if (cut && !first && t < 9) storyShot(g, f, L[i - 1], L[i - 1].d - 1 + t, P, seed, sh, i - 1);
-        g.save(); if (first && t < 10) { g.beginPath(); g.arc(W / 2, 900, 1150 * ease(t, 0, 10), 0, TAU); g.clip(); } else if (cut && n < 1) { g.beginPath(); g.arc(W / 2, 1000, 1200 * n, 0, TAU); g.clip(); } storyShot(g, f, s, t, P, seed, sh, i); g.restore();
+        g.save(); if (cut && n < 1) { g.beginPath(); g.arc(W / 2, 1000, 1200 * n, 0, TAU); g.clip(); } storyShot(g, f, s, t, P, seed, sh, i); g.restore(); if (f < 34) storyTitle(g, f, P, sh);
       }
     }
   };
 }
+/** the film opens on the action itself; its name sits on top for one second and is readable from the first frame */
 function storyTitle(g, f, P, sh) {
-  placeBack(g, P.shots[0].place || P.place, sh ? 'sunset' : P.time, 0, f, 3, sh); g.fillStyle = sh ? 'rgba(10,8,28,.25)' : 'rgba(20,14,40,.28)'; g.fillRect(0, 0, W, H);
-  toon(g, { kind: P.c1, act: 'wave', f, x: P.c2 ? 330 : 540, y: GY + 60, s: 1.1, dir: 1, sh }); if (P.c2) toon(g, { kind: P.c2, act: 'stand', mood: 'happy', f: f + 20, x: 770, y: GY + 60, s: 1.1, dir: -1, sh });
-  textBox(g, P.title || '', W / 2, 520, 930, 440, { size: 210, color: '#fff', stroke: sh ? '#0b0a1c' : '#2a2338', sw: 32, word: i => ({ s: Math.max(0.01, back((f - i * 4) / 10)) }) });
+  if (!P.title) return; const o = 1 - ease(f, 26, 33); g.save(); g.globalAlpha = o; g.translate(W / 2, 440 - 60 * (1 - o)); const s = 0.86 + 0.14 * back(f / 8); g.scale(s, s); g.rotate(-0.03);
+  textBox(g, P.title, 0, 0, 900, 290, { size: 190, color: '#ffd23f', stroke: sh ? '#0b0a1c' : '#2a2338', sw: 32 }); g.restore();
 }
 function storyShot(g, f, s, t, P, seed, sh, idx) {
   const time = P.time, mv = s.act === 'walk' || s.act === 'run', main = s.who === 2 && P.c2 ? P.c2 : P.c1, oth = s.who === 2 ? P.c1 : P.c2, two = !!(s.other && oth), dir = s.who === 2 && two ? -1 : 1, sp = s.act === 'run' ? 11 : 5, otherMv = s.other === 'walk' || s.other === 'run';
@@ -41,9 +40,9 @@ function storyShot(g, f, s, t, P, seed, sh, idx) {
   if (two) toon(g, { kind: oth, act: s.other, f: t + 7, x: ox, y: base - 26, s: sc * 0.97, dir: otherMv && mv ? dir : -dir, sh });
   const pt = clamp((t - 14) / 10), py = base - 560 * sc;
   if (s.prop && s.act !== 'hold') { const px = two ? W / 2 : x + dir * 300, yy = two ? base - 360 : base - 420, sz = (two ? 170 : 210) * back(pt); if (pt > 0) { if (!sh) circ(g, px, yy + Math.sin(f / 11) * 10, sz * 0.74, 'rgba(255,255,255,.82)'); icon(g, s.prop, px, yy + Math.sin(f / 11) * 10, sz, 1, sh ? { mono: '#ffe9b8', mono2: '#3a2140' } : {}); } }
-  toon(g, { kind: main, act: s.act, f: t, x, y: base + (down && two ? 110 : 0), s: sc, dir, talk: !!s.say && t > 8 && t < s.d - 14, sh, icon: s.prop });
+  toon(g, { kind: main, act: s.act, f: t, x, y: base + (down && two ? 110 : 0), s: sc, dir, talk: !!s.say && t > (idx ? 8 : 32) && t < s.d - 14, sh, icon: s.prop });
   placeFront(g, s.place, time, cam, f, 5 + (seed % 60), sh); g.restore();
-  if (s.say) bubble(g, s.say, clamp(x, 330, 750), Math.max(s.act === 'jump' ? 480 : 600, py - 40 - (two ? 40 : 0) - (s.act === 'jump' ? 235 : s.act === 'shock' ? 40 : 0)), t - 7, x, sh);
+  if (s.say) bubble(g, s.say, clamp(x, 330, 750), Math.max(s.act === 'jump' ? 500 : 560, py - 40 - (two ? 40 : 0) - (s.act === 'jump' ? 235 : s.act === 'shock' ? 40 : 0)), t - (idx ? 7 : 31), x, sh);
 }
 function bubble(g, text, cx, bottom, t, tailX, sh) {
   if (t < 0) return; const m = textBox(g, text, 0, 0, 760, 300, { size: 84, font: 'Lalezar', measure: true }), w = Math.max(260, m.w + 120), h = m.h + 74, s = back(t / 8); cx = clamp(cx, w / 2 + 50, W - w / 2 - 50); const cy = bottom - h / 2 - 60; tailX = clamp(tailX, cx - w / 2 + 90, cx + w / 2 - 90);

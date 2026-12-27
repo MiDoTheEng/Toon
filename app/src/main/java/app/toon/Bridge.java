@@ -182,6 +182,33 @@ final class Bridge {
     @JavascriptInterface
     public void share(String uri) { go(Intent.createChooser(video(Intent.ACTION_SEND, uri), null)); }
 
+    /** Opens Instagram with the video ready; without Instagram it falls back to the normal share list. */
+    @JavascriptInterface
+    public void insta(String uri) {
+        a.runOnUiThread(() -> {
+            try { a.startActivity(video(Intent.ACTION_SEND, uri).setPackage("com.instagram.android")); } catch (Exception e) { share(uri); }
+        });
+    }
+
+    /** "" when saved, otherwise the problem. */
+    @JavascriptInterface
+    public String saveCover(String jpeg) {
+        ContentResolver cr = a.getContentResolver();
+        ContentValues v = new ContentValues();
+        v.put(MediaStore.Images.Media.DISPLAY_NAME, "Toon_cover_" + new SimpleDateFormat("yyyyMMdd_HHmmss", Locale.US).format(new Date()) + ".jpg");
+        v.put(MediaStore.Images.Media.MIME_TYPE, "image/jpeg");
+        v.put(MediaStore.Images.Media.RELATIVE_PATH, Environment.DIRECTORY_PICTURES + "/Toon");
+        Uri u = cr.insert(MediaStore.Images.Media.EXTERNAL_CONTENT_URI, v);
+        if (u == null) return "مقدرتش أحفظ الغلاف";
+        try (OutputStream out = cr.openOutputStream(u)) {
+            out.write(Base64.decode(jpeg, Base64.DEFAULT));
+            return "";
+        } catch (Exception e) {
+            cr.delete(u, null, null);
+            return "مقدرتش أحفظ الغلاف";
+        }
+    }
+
     @JavascriptInterface
     public void view(String uri) { go(video(Intent.ACTION_VIEW, uri)); }
 

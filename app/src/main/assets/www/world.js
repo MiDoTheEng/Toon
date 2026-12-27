@@ -17,7 +17,7 @@ function tiles(cx, d, step, fn) { const a = Math.floor((cx * d - 1000) / step), 
 function sky(g, time, f, cx, sh) {
   const T = SKY[time] || SKY.day; g.fillStyle = vgrad(g, 0, GY, T.s); g.fillRect(-900, -900, W + 1800, H + 1800);
   if (time === 'night') { for (let i = 0; i < 70; i++) { const a = 0.35 + 0.5 * Math.abs(Math.sin(f / 25 + i)); circ(g, hash(i, 1) * 1500 - 210, hash(i, 2) * 1000 - 100, 2 + hash(i, 3) * 3.5, `rgba(255,255,255,${a})`); } circ(g, 800 - cx * 0.03, 330, 92, '#fdf3cf'); circ(g, 765 - cx * 0.03, 305, 78, mix(T.s[0], T.s[1], 0.3)); }
-  else { const y = time === 'sunset' ? 1020 : 330, x = (time === 'sunset' ? 560 : 830) - cx * 0.03, r = time === 'sunset' ? 230 : 92; circ(g, x, y, r * 1.5, 'rgba(255,240,190,.22)'); circ(g, x, y, r, time === 'sunset' ? '#ffe3a0' : '#fff3b8'); }
+  else { const y = time === 'sunset' ? 890 : 330, x = (time === 'sunset' ? 560 : 830) - cx * 0.03, r = time === 'sunset' ? 230 : 92; circ(g, x, y, r * 1.5, 'rgba(255,240,190,.22)'); circ(g, x, y, r, time === 'sunset' ? '#ffe3a0' : '#fff3b8'); }
   if (time !== 'night') tiles(cx + f * 0.5, 0.12, 520, (i, x) => cloud(g, x + hash(i, 5) * 200, 260 + hash(i, 6) * 420, 0.7 + hash(i, 7) * 0.6, sh ? rgba('#1b1030', 0.25) : time === 'sunset' ? 'rgba(255,200,180,.55)' : 'rgba(255,255,255,.9)'));
 }
 function cloud(g, x, y, s, c) { g.fillStyle = c; g.beginPath(); for (const [a, b, r] of [[-90, 0, 52], [-25, -34, 70], [50, -16, 58], [105, 8, 40]]) { g.moveTo(x + a * s + r * s, y + b * s); g.arc(x + a * s, y + b * s, r * s, 0, TAU); } g.rect(x - 95 * s, y + 4 * s, 200 * s, 46 * s); g.fill(); }
@@ -37,13 +37,13 @@ function placeBack(g, p, time, cx, f, seed = 1, sh = false) {
   if (p === 'room') {
     const wall = c('#f0cfa0', 1), fl = c('#b8754a', 1); g.fillStyle = wall; g.fillRect(-900, -900, W + 1800, H + 1800);
     tiles(cx, 0.8, 90, (i, x) => { if (i % 2) { g.fillStyle = 'rgba(255,255,255,.10)'; g.fillRect(x, -900, 90, GY + 860); } });
-    tiles(cx, 0.8, 1300, (i, x) => {
+    g.save(); g.translate(0, GY - 1440); tiles(cx, 0.8, 1300, (i, x) => {
       const T = SKY[time]; box(g, x + 90, 520, 400, 440, 16, c('#fff6e3', 1)); g.save(); rr(g, x + 114, 544, 352, 392, 8); g.clip(); g.fillStyle = vgrad(g, 544, 936, T.s); g.fillRect(x + 114, 544, 352, 392); circ(g, x + 380, 640, 40, '#fff3c4'); cloud(g, x + 220, 780, 0.7, 'rgba(255,255,255,.6)'); g.restore();
       g.fillStyle = c('#fff6e3', 1); g.fillRect(x + 282, 540, 16, 400); g.fillRect(x + 110, 730, 360, 16);
       const cu = c('#e0604f', 1); poly(g, [[x + 60, 500], [x + 190, 500], [x + 120, 1000], [x + 50, 1000]], cu); poly(g, [[x + 520, 500], [x + 390, 500], [x + 460, 1000], [x + 530, 1000]], cu);
       box(g, x + 700, 620, 210, 260, 10, c('#8a5a3b', 1)); box(g, x + 720, 640, 170, 220, 4, c('#ffe9c9', 1)); icon(g, ICON_NAMES[Math.floor(hash(i, seed + 3) * ICON_NAMES.length)], x + 805, 750, 120);
       box(g, x + 640, 1150, 420, 170, 50, c('#3f8f8a', 1)); box(g, x + 610, 1230, 480, 170, 44, c('#4fa8a2', 1)); box(g, x + 640, 1390, 40, 50, 8, c('#6b4630', 1)); box(g, x + 1020, 1390, 40, 50, 8, c('#6b4630', 1));
-    });
+    }); g.restore();
     g.fillStyle = fl; g.fillRect(-900, GY - 20, W + 1800, 1500); g.fillStyle = c('#fff1dc', 1); g.fillRect(-900, GY - 50, W + 1800, 32);
     tiles(cx, 1, 260, (i, x) => { g.strokeStyle = 'rgba(60,25,10,.18)'; g.lineWidth = 5; g.beginPath(); g.moveTo(x, GY - 18); g.lineTo(x + (x - 540) * 0.6, H + 300); g.stroke(); });
     oval(g, 540, GY + 90, 620, 90, rgba('#ffe1a6', sh ? 0.05 : 0.35)); return;

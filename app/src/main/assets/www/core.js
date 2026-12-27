@@ -1,5 +1,5 @@
 /* Shared drawing tools. Every picture depends only on its frame number: no Math.random, no clock. */
-const W = 1080, H = 1920, FPS = 30, GY = 1440;
+const W = 1080, H = 1920, FPS = 30, GY = 1300;
 const TAU = Math.PI * 2;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const lerp = (a, b, t) => a + (b - a) * t;

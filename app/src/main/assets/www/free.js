@@ -14,16 +14,16 @@ function draw(g, f) {
   g.restore();
   const st = f > TUG ? Math.sin(Math.min(1, (f - TUG) / 14) * Math.PI) * 0.16 : 0; g.save(); g.translate(cx, cy); g.scale(1 + st, 1 - st); cloud(g, 0, 0, 2.7, '#ffffff');
   const wide = f > TUG && f < TUG + 34 ? 1.5 : 1; for (const k of [-1, 1]) circ(g, 20 + k * 62, 0, 15 * wide, '#2a2338'); if (wide > 1) oval(g, 20, 56, 18, 24, '#2a2338'); else { g.strokeStyle = '#2a2338'; g.lineWidth = 9; g.beginPath(); g.arc(20, 26, 26, 0.4, 2.7); g.stroke(); }
-  g.restore(); if (f > 126) textBox(g, 'يلا بينا!', 540, 1560, 900, 220, { size: 190, color: '#ffffff', stroke: '#2a2338', sw: 28, word: i => ({ s: Math.max(0.01, back((f - 126 - i * 4) / 10)) }) });
+  g.restore(); if (f > 126) textBox(g, 'يلا بينا!', 540, 1200, 900, 220, { size: 190, color: '#ffffff', stroke: '#2a2338', sw: 28, word: i => ({ s: Math.max(0.01, back((f - 126 - i * 4) / 10)) }) });
 }` },
   { idea: 'صاروخ بيوصل القمر ويلاقي قطة نايمة', title: 'مفاجأة القمر', code: `const FRAMES = 200;
 const CUES = [{ f: 10, s: 'charge' }, { f: 78, s: 'thud' }, { f: 112, s: 'boing' }, { f: 150, s: 'ding' }];
 function draw(g, f) {
   placeBack(g, 'space', 'night', f < 78 ? (f - 78) * 3 : 0, f, 4);
-  const y = f < 78 ? 1290 - 1500 * (1 - eOut(prog(f, 0, 78))) : 1290, sq = f >= 78 ? 1 - 0.18 * Math.exp(-(f - 78) / 5) : 1;
+  const y = f < 78 ? 1150 - 1500 * (1 - eOut(prog(f, 0, 78))) : 1150, sq = f >= 78 ? 1 - 0.18 * Math.exp(-(f - 78) / 5) : 1;
   g.save(); g.translate(300, y + 150); g.scale(2 - sq, sq); if (f < 78) { const fl = 90 + Math.sin(f * 1.7) * 26; poly(g, [[-38, 90], [38, 90], [0, 90 + fl * 1.6]], '#ff8a3d'); poly(g, [[-18, 90], [18, 90], [0, 90 + fl]], '#ffe27a'); } icon(g, 'rocket', 0, -100, 420); g.restore();
-  toon(g, { kind: 'cat', act: f < 112 ? 'sleep' : f < 150 ? 'shock' : 'wave', f: f < 112 ? f : f < 150 ? f - 112 : f - 150, x: 770, y: 1500, s: 1, dir: -1 });
-  if (f > 150) textBox(g, 'اتأخرت ليه؟', 700, 740, 640, 200, { size: 130, color: '#fff', stroke: '#2a2338', sw: 24, word: i => ({ s: Math.max(0.01, back((f - 152 - i * 4) / 9)) }) });
+  toon(g, { kind: 'cat', act: f < 112 ? 'sleep' : f < 150 ? 'shock' : 'wave', f: f < 112 ? f : f < 150 ? f - 112 : f - 150, x: 740, y: 1350, s: 1, dir: -1 });
+  if (f > 150) textBox(g, 'اتأخرت ليه؟', 640, 590, 760, 200, { size: 140, color: '#fff', stroke: '#2a2338', sw: 24, word: i => ({ s: Math.max(0.01, back((f - 152 - i * 4) / 9)) }) });
 }` }];
 Films.free = {
   async: true, fields: [], clean(P) { P.code = String(P.code || FREE_SAMPLES[0].code); return P; }, random(seed) { return { ...FREE_SAMPLES[seed % FREE_SAMPLES.length] }; },
@@ -32,8 +32,8 @@ Films.free = {
 Return ONLY JSON: {"title": short title, "yt_title": YouTube title, "yt_desc": 2 short lines different from the title, "code": the JavaScript}. Any text on screen must be in ${ar ? 'simple Egyptian Arabic' : 'English'}, few words.
 The code must define exactly: const FRAMES = (180..270); const CUES = [{f: frame, s: one of 'pop','hit','big','boom','thud','ding','pluck','boing','jump','tick','win'}] on the main actions; function draw(g, f) { ... } where g is a CanvasRenderingContext2D and f the frame number 0..FRAMES-1.
 Rules: every picture depends only on f. No Math.random, Date, timers, images, network, imports, async, DOM or new canvases. Balance every g.save() with g.restore(). Always cover the whole 1080x1920 frame first. Keep under 160 lines.
-Direction: one clear character who wants something, something gets in the way, a surprising or funny ending readable without words. Wind-up before big actions, the contact in one frame, hold it 2 frames, then the reaction; heavy parts stop first and tails, hair, strings settle later; falls speed up, jumps slow at the top. Big simple shapes with dark outlines, filled colours, 2 or 3 depth layers. Keep important things inside x 90..990, y 260..1500. Hold the ending for 30 frames.
-Ready helpers you may call (already defined, do not redefine these names): W,H,GY(ground y=1440),TAU,clamp(v,a,b),lerp(a,b,t),prog(f,a,b) 0..1 linear,ease(f,a,b) smooth 0..1,eOut(t),eIn(t),back(t) overshoot,hash(n,s) fixed pseudo-random 0..1,mix(hex1,hex2,t),
+Direction: one clear character who wants something, something gets in the way, a surprising or funny ending readable without words. Wind-up before big actions, the contact in one frame, hold it 2 frames, then the reaction; heavy parts stop first and tails, hair, strings settle later; falls speed up, jumps slow at the top. Big simple shapes with dark outlines, filled colours, 2 or 3 depth layers. This is an Instagram Reel: buttons and the caption cover y above 270, y below 1250 and the right edge below y 1000, so all text and faces stay inside x 70..940, y 280..1240 (feet and ground may go lower). The first frame must already show the character and the problem: no title card, no slow fade in. Hold the ending for 20 frames, and let the last picture lead back into the first so the replay feels continuous.
+Ready helpers you may call (already defined, do not redefine these names): W,H,GY(ground y=1300),TAU,clamp(v,a,b),lerp(a,b,t),prog(f,a,b) 0..1 linear,ease(f,a,b) smooth 0..1,eOut(t),eIn(t),back(t) overshoot,hash(n,s) fixed pseudo-random 0..1,mix(hex1,hex2,t),
 circ(g,x,y,r,color), oval(g,x,y,rx,ry,color,rot), box(g,x,y,w,h,r,color), poly(g,[[x,y]..],color), line(g,[[x,y]..],color,width), star(g,x,y,rOuter,rInner,points,rot,color), vgrad(g,y0,y1,[colors]), cloud(g,x,y,scale,color), palm(g,x,groundY,scale,trunkColor,leafColor,sway),
 sky(g,'day'|'sunset'|'night',f,cameraX), placeBack(g,place,time,cameraX,f,seed) full background with ground at GY, placeFront(g,place,time,cameraX,f,seed), place = ${PLACES.join('|')},
 toon(g,{kind,act,f,x,y,s,dir,talk,icon}) a finished character about 580 px tall at s=1 standing at y; kind = ${CAST_NAMES.join('|')}; act = ${ACTS.join('|')}; pass f counted from the start of the act; dir 1 faces right, -1 left,
