@@ -182,11 +182,11 @@ final class Bridge {
     @JavascriptInterface
     public void share(String uri) { go(Intent.createChooser(video(Intent.ACTION_SEND, uri), null)); }
 
-    /** Opens Instagram with the video ready; without Instagram it falls back to the normal share list. */
+    /** Opens YouTube's upload screen with the video; without YouTube it falls back to the normal share list. */
     @JavascriptInterface
-    public void insta(String uri) {
+    public void youtube(String uri, String title) {
         a.runOnUiThread(() -> {
-            try { a.startActivity(video(Intent.ACTION_SEND, uri).setPackage("com.instagram.android")); } catch (Exception e) { share(uri); }
+            try { a.startActivity(video(Intent.ACTION_SEND, uri).putExtra(Intent.EXTRA_TITLE, title).putExtra(Intent.EXTRA_SUBJECT, title).setPackage("com.google.android.youtube")); } catch (Exception e) { share(uri); }
         });
     }
 
