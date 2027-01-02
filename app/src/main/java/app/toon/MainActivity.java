@@ -28,7 +28,7 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         FrameLayout root = new FrameLayout(this);
-        root.setBackgroundColor(0xFF15161B);
+        root.setBackgroundColor(0xFFF7F3EC);
         root.setOnApplyWindowInsetsListener((v, in) -> {
             if (Build.VERSION.SDK_INT >= 30) {
                 Insets i = in.getInsets(WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout() | WindowInsets.Type.ime());
@@ -39,7 +39,7 @@ public class MainActivity extends Activity {
             return in.consumeSystemWindowInsets();
         });
         web = new WebView(this);
-        web.setBackgroundColor(0xFF15161B);
+        web.setBackgroundColor(0xFFF7F3EC);
         root.addView(web, new FrameLayout.LayoutParams(-1, -1));
         setContentView(root);
 
